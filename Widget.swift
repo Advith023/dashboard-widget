@@ -28,6 +28,9 @@ struct Dashboard: Codable {
     var port: Int? {
         guard let u = URLComponents(string: url), let host = u.host, ["http", "https"].contains(u.scheme),
               ["localhost", "127.0.0.1", "[::1]", "::1"].contains(host) else { return nil }
+        // "http://localhost:" is unfinished, not port 80.
+        let address = url.components(separatedBy: "://").last!.prefix { !"/?#".contains($0) }
+        if address.hasSuffix(":") { return nil }
         let port = u.port ?? (u.scheme == "https" ? 443 : 80)
         return (1...65535).contains(port) ? port : nil
     }
